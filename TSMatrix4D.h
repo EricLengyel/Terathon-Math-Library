@@ -61,9 +61,8 @@ namespace Terathon
 
 			inline Matrix4D() = default;
 
-			Matrix4D(const Matrix4D& m)
+			Matrix4D(const Matrix4D& m) : Mat4D<TypeMatrix4D>(m)
 			{
-				matrix = m.matrix;
 			}
 
 			/// \brief Constructor that sets entries explicitly.
