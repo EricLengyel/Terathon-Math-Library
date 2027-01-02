@@ -2641,7 +2641,18 @@ namespace Terathon
 
 			Mat4D(const Mat4D& m)
 			{
-				matrix = m.matrix;
+				#ifndef TERATHON_NO_SIMD
+
+					VecStore(VecLoad(&m.matrix.data[0]), &matrix.data[0]);
+					VecStore(VecLoad(&m.matrix.data[4]), &matrix.data[4]);
+					VecStore(VecLoad(&m.matrix.data[8]), &matrix.data[8]);
+					VecStore(VecLoad(&m.matrix.data[12]), &matrix.data[12]);
+
+				#else
+
+					matrix = m.matrix;
+
+				#endif
 			}
 
 			Mat4D(const component_type& n00, const component_type& n01, const component_type& n02, const component_type& n03, const component_type& n10, const component_type& n11, const component_type& n12, const component_type& n13, const component_type& n20, const component_type& n21, const component_type& n22, const component_type& n23, const component_type& n30, const component_type& n31, const component_type& n32, const component_type& n33)

@@ -72,6 +72,38 @@ template <typename A_type_struct, int A_count, int A_index_00, int A_index_01, i
 TERATHON_API typename A_type_struct::matrix4D_type Terathon::operator *(const Submat4D<A_type_struct, A_count, A_index_00, A_index_01, A_index_02, A_index_03, A_index_10, A_index_11, A_index_12, A_index_13, A_index_20, A_index_21, A_index_22, A_index_23, A_index_30, A_index_31, A_index_32, A_index_33>& A,
                                                                         const Submat4D<B_type_struct, B_count, B_index_00, B_index_01, B_index_02, B_index_03, B_index_10, B_index_11, B_index_12, B_index_13, B_index_20, B_index_21, B_index_22, B_index_23, B_index_30, B_index_31, B_index_32, B_index_33>& B)
 {
+	#ifndef TERATHON_NO_SIMD
+
+		if ((A_index_00 == 0) && (A_index_10 == 1) && (A_index_20 == 2) && (A_index_30 == 3) &&
+			(A_index_01 == 4) && (A_index_11 == 5) && (A_index_21 == 6) && (A_index_31 == 7) &&
+			(A_index_02 == 8) && (A_index_12 == 9) && (A_index_22 == 10) && (A_index_32 == 11) &&
+			(A_index_03 == 12) && (A_index_13 == 13) && (A_index_23 == 14) && (A_index_33 == 15) &&
+			(B_index_00 == 0) && (B_index_10 == 1) && (B_index_20 == 2) && (B_index_30 == 3) &&
+			(B_index_01 == 4) && (B_index_11 == 5) && (B_index_21 == 6) && (B_index_31 == 7) &&
+			(B_index_02 == 8) && (B_index_12 == 9) && (B_index_22 == 10) && (B_index_32 == 11) &&
+			(B_index_03 == 12) && (B_index_13 == 13) && (B_index_23 == 14) && (B_index_33 == 15))
+		{
+			typename A_type_struct::matrix4D_type	result;
+
+			vec_float c0 = VecLoadUnaligned(&A.data[0]);
+			vec_float c1 = VecLoadUnaligned(&A.data[4]);
+			vec_float c2 = VecLoadUnaligned(&A.data[8]);
+			vec_float c3 = VecLoadUnaligned(&A.data[12]);
+
+			vec_float b0 = VecLoadUnaligned(&B.data[0]);
+			vec_float b1 = VecLoadUnaligned(&B.data[4]);
+			vec_float b2 = VecLoadUnaligned(&B.data[8]);
+			vec_float b3 = VecLoadUnaligned(&B.data[12]);
+
+			VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b0)), VecMul(c1, VecSmearY(b0))), VecMul(c2, VecSmearZ(b0))), VecMul(c3, VecSmearW(b0))), &result(0,0));
+			VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b1)), VecMul(c1, VecSmearY(b1))), VecMul(c2, VecSmearZ(b1))), VecMul(c3, VecSmearW(b1))), &result(0,1));
+			VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b2)), VecMul(c1, VecSmearY(b2))), VecMul(c2, VecSmearZ(b2))), VecMul(c3, VecSmearW(b2))), &result(0,2));
+			VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b3)), VecMul(c1, VecSmearY(b3))), VecMul(c2, VecSmearZ(b3))), VecMul(c3, VecSmearW(b3))), &result(0,3));
+
+			return (result);
+		}
+
+	#endif
 	return (typename A_type_struct::matrix4D_type(A.data[A_index_00] * B.data[B_index_00] + A.data[A_index_01] * B.data[B_index_10] + A.data[A_index_02] * B.data[B_index_20] + A.data[A_index_03] * B.data[B_index_30],
 												  A.data[A_index_00] * B.data[B_index_01] + A.data[A_index_01] * B.data[B_index_11] + A.data[A_index_02] * B.data[B_index_21] + A.data[A_index_03] * B.data[B_index_31],
 												  A.data[A_index_00] * B.data[B_index_02] + A.data[A_index_01] * B.data[B_index_12] + A.data[A_index_02] * B.data[B_index_22] + A.data[A_index_03] * B.data[B_index_32],

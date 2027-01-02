@@ -54,41 +54,62 @@ Matrix4D& Matrix4D::Set(const Vector4D& a, const Vector4D& b, const Vector4D& c,
 
 Matrix4D& Matrix4D::operator *=(const Matrix4D& m)
 {
-	float x = m00;
-	float y = m01;
-	float z = m02;
-	float w = m03;
-	m00 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
-	m01 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
-	m02 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
-	m03 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+	#ifndef TERATHON_NO_SIMD
 
-	x = m10;
-	y = m11;
-	z = m12;
-	w = m13;
-	m10 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
-	m11 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
-	m12 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
-	m13 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+		vec_float c0 = VecLoad(&(*this)(0,0));
+		vec_float c1 = VecLoad(&(*this)(0,1));
+		vec_float c2 = VecLoad(&(*this)(0,2));
+		vec_float c3 = VecLoad(&(*this)(0,3));
 
-	x = m20;
-	y = m21;
-	z = m22;
-	w = m23;
-	m20 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
-	m21 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
-	m22 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
-	m23 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+		vec_float b0 = VecLoad(&m(0,0));
+		vec_float b1 = VecLoad(&m(0,1));
+		vec_float b2 = VecLoad(&m(0,2));
+		vec_float b3 = VecLoad(&m(0,3));
 
-	x = m30;
-	y = m31;
-	z = m32;
-	w = m33;
-	m30 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
-	m31 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
-	m32 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
-	m33 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+		VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b0)), VecMul(c1, VecSmearY(b0))), VecMul(c2, VecSmearZ(b0))), VecMul(c3, VecSmearW(b0))), &(*this)(0,0));
+		VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b1)), VecMul(c1, VecSmearY(b1))), VecMul(c2, VecSmearZ(b1))), VecMul(c3, VecSmearW(b1))), &(*this)(0,1));
+		VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b2)), VecMul(c1, VecSmearY(b2))), VecMul(c2, VecSmearZ(b2))), VecMul(c3, VecSmearW(b2))), &(*this)(0,2));
+		VecStore(VecAdd(VecAdd(VecAdd(VecMul(c0, VecSmearX(b3)), VecMul(c1, VecSmearY(b3))), VecMul(c2, VecSmearZ(b3))), VecMul(c3, VecSmearW(b3))), &(*this)(0,3));
+
+	#else
+
+		float x = m00;
+		float y = m01;
+		float z = m02;
+		float w = m03;
+		m00 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
+		m01 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
+		m02 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
+		m03 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+
+		x = m10;
+		y = m11;
+		z = m12;
+		w = m13;
+		m10 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
+		m11 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
+		m12 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
+		m13 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+
+		x = m20;
+		y = m21;
+		z = m22;
+		w = m23;
+		m20 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
+		m21 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
+		m22 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
+		m23 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+
+		x = m30;
+		y = m31;
+		z = m32;
+		w = m33;
+		m30 = x * m.m00 + y * m.m10 + z * m.m20 + w * m.m30;
+		m31 = x * m.m01 + y * m.m11 + z * m.m21 + w * m.m31;
+		m32 = x * m.m02 + y * m.m12 + z * m.m22 + w * m.m32;
+		m33 = x * m.m03 + y * m.m13 + z * m.m23 + w * m.m33;
+
+	#endif
 
 	return (*this);
 }
@@ -482,29 +503,50 @@ Transform3D& Transform3D::Set(const Vector3D& a, const Vector3D& b, const Vector
 
 Transform3D& Transform3D::operator *=(const Transform3D& m)
 {
-	float x = m00;
-	float y = m01;
-	float z = m02;
-	m00 = x * m.m00 + y * m.m10 + z * m.m20;
-	m01 = x * m.m01 + y * m.m11 + z * m.m21;
-	m02 = x * m.m02 + y * m.m12 + z * m.m22;
-	m03 = x * m.m03 + y * m.m13 + z * m.m23 + m03;
+	#ifndef TERATHON_NO_SIMD
 
-	x = m10;
-	y = m11;
-	z = m12;
-	m10 = x * m.m00 + y * m.m10 + z * m.m20;
-	m11 = x * m.m01 + y * m.m11 + z * m.m21;
-	m12 = x * m.m02 + y * m.m12 + z * m.m22;
-	m13 = x * m.m03 + y * m.m13 + z * m.m23 + m13;
+		vec_float a = VecLoad(&(*this)(0,0));
+		vec_float b = VecLoad(&(*this)(0,1));
+		vec_float c = VecLoad(&(*this)(0,2));
+		vec_float d = VecLoad(&(*this)(0,3));
 
-	x = m20;
-	y = m21;
-	z = m22;
-	m20 = x * m.m00 + y * m.m10 + z * m.m20;
-	m21 = x * m.m01 + y * m.m11 + z * m.m21;
-	m22 = x * m.m02 + y * m.m12 + z * m.m22;
-	m23 = x * m.m03 + y * m.m13 + z * m.m23 + m23;
+		vec_float m0 = VecLoad(&m(0,0));
+		vec_float m1 = VecLoad(&m(0,1));
+		vec_float m2 = VecLoad(&m(0,2));
+		vec_float m3 = VecLoad(&m(0,3));
+
+		VecStore(VecAdd(VecAdd(VecMul(a, VecSmearX(m0)), VecMul(b, VecSmearY(m0))), VecMul(c, VecSmearZ(m0))), &(*this)(0,0));
+		VecStore(VecAdd(VecAdd(VecMul(a, VecSmearX(m1)), VecMul(b, VecSmearY(m1))), VecMul(c, VecSmearZ(m1))), &(*this)(0,1));
+		VecStore(VecAdd(VecAdd(VecMul(a, VecSmearX(m2)), VecMul(b, VecSmearY(m2))), VecMul(c, VecSmearZ(m2))), &(*this)(0,2));
+		VecStore(VecAdd(VecAdd(VecAdd(VecMul(a, VecSmearX(m3)), VecMul(b, VecSmearY(m3))), VecMul(c, VecSmearZ(m3))), d), &(*this)(0,3));
+
+	#else
+
+		float x = m00;
+		float y = m01;
+		float z = m02;
+		m00 = x * m.m00 + y * m.m10 + z * m.m20;
+		m01 = x * m.m01 + y * m.m11 + z * m.m21;
+		m02 = x * m.m02 + y * m.m12 + z * m.m22;
+		m03 = x * m.m03 + y * m.m13 + z * m.m23 + m03;
+
+		x = m10;
+		y = m11;
+		z = m12;
+		m10 = x * m.m00 + y * m.m10 + z * m.m20;
+		m11 = x * m.m01 + y * m.m11 + z * m.m21;
+		m12 = x * m.m02 + y * m.m12 + z * m.m22;
+		m13 = x * m.m03 + y * m.m13 + z * m.m23 + m13;
+
+		x = m20;
+		y = m21;
+		z = m22;
+		m20 = x * m.m00 + y * m.m10 + z * m.m20;
+		m21 = x * m.m01 + y * m.m11 + z * m.m21;
+		m22 = x * m.m02 + y * m.m12 + z * m.m22;
+		m23 = x * m.m03 + y * m.m13 + z * m.m23 + m23;
+
+	#endif
 
 	return (*this);
 }
